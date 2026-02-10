@@ -7,16 +7,7 @@
             <div class="col-md-5">
 
 
-                @if (session()->has('success'))
-                    <div class="alert alert-dismissable alert-success">
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                        <strong>
-                            {!! session()->get('success') !!}
-                        </strong>
-                    </div>
-                @endif
+
 
                 <a href="{{ route('products.index') }}" class="btn btn-secondary btn-sm mb-3">All List</a>
 

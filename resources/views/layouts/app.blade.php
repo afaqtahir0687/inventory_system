@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Inventory System') }}</title>
 
     <!-- Google Fonts -->
@@ -14,7 +15,7 @@
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Font Awesome (for icons) -->
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     <style>
@@ -105,54 +106,127 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
-                    <li class="nav-item border-end pe-2">
-                        <a class="nav-link {{ request()->is('index') || request()->is('categories*') ? 'active' : '' }}"
-                            href="{{ route('categories.index') }}">
-                            <i class="fas fa-folder me-1"></i> Categories
-                        </a>
-                    </li>
-                    <li class="nav-item border-end px-2">
-                        <a class="nav-link {{ request()->is('products*') ? 'active' : '' }}"
-                            href="{{ route('products.index') }}">
-                            <i class="fas fa-cube me-1"></i> Products
-                        </a>
-                    </li>
-                    <li class="nav-item ps-2">
-                        <a class="nav-link {{ request()->is('invoices*') ? 'active' : '' }}"
-                            href="{{ route('invoices.index') }}">
-                            <i class="fas fa-file-invoice-dollar me-1"></i> Invoices
-                        </a>
-                    </li>
+                    @auth
+                        <li class="nav-item border-end pe-2">
+                            <a class="nav-link {{ request()->is('categories*') ? 'active' : '' }}"
+                                href="{{ route('categories.index') }}">
+                                <i class="fas fa-folder me-1"></i> Categories
+                            </a>
+                        </li>
+                        <li class="nav-item border-end px-2">
+                            <a class="nav-link {{ request()->is('products*') ? 'active' : '' }}"
+                                href="{{ route('products.index') }}">
+                                <i class="fas fa-cube me-1"></i> Products
+                            </a>
+                        </li>
+                        <li class="nav-item ps-2">
+                            <a class="nav-link {{ request()->is('invoices*') ? 'active' : '' }}"
+                                href="{{ route('invoices.index') }}">
+                                <i class="fas fa-file-invoice-dollar me-1"></i> Invoices
+                            </a>
+                        </li>
+                    @endauth
                 </ul>
-                <div class="d-flex gap-2">
-                    <div class="dropdown">
-                        <button class="btn btn-add dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-plus me-1"></i> Quick Action
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                            <li><a class="dropdown-item py-2" href="{{ route('invoices.create') }}"><i
-                                        class="fas fa-file-invoice me-2 text-primary"></i>New Invoice</a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li><a class="dropdown-item py-2" href="{{ route('products.create') }}"><i
-                                        class="fas fa-box me-2 text-primary"></i>Add Product</a></li>
-                            <li><a class="dropdown-item py-2" href="{{ route('categories.create') }}"><i
-                                        class="fas fa-folder-plus me-2 text-primary"></i>Add Category</a></li>
-                        </ul>
-                    </div>
+                <div class="d-flex gap-3 align-items-center">
+                    @auth
+                        <div class="dropdown">
+                            <button class="btn btn-add dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-plus me-1"></i> Quick Action
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                <li><a class="dropdown-item py-2" href="{{ route('invoices.create') }}"><i
+                                            class="fas fa-file-invoice me-2 text-primary"></i>New Invoice</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item py-2" href="{{ route('products.create') }}"><i
+                                            class="fas fa-box me-2 text-primary"></i>Add Product</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('categories.create') }}"><i
+                                            class="fas fa-folder-plus me-2 text-primary"></i>Add Category</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="dropdown ms-2">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
+                                data-bs-toggle="dropdown">
+                                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center me-2"
+                                    style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                    {{ substr(Auth::user()->name, 0, 1) }}
+                                </div>
+                                <span class="d-none d-md-inline">{{ Auth::user()->name }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                <li><a class="dropdown-item py-2" href="{{ route('profile.edit') }}"><i
+                                            class="fas fa-user-circle me-2 text-muted"></i>Profile</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('dashboard') }}"><i
+                                            class="fas fa-chart-line me-2 text-muted"></i>Dashboard</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item py-2 text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Log Out
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @else
+                        <a href="{{ route('login') }}" class="nav-link">Log in</a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}"
+                                class="btn btn-outline-primary btn-sm px-3 rounded-pill">Register</a>
+                        @endif
+                    @endauth
                 </div>
             </div>
         </div>
     </nav>
 
     <main class="container main-content">
+        @isset($header)
+            <div class="mb-4">
+                {{ $header }}
+            </div>
+        @endisset
+
+        @if (session('success'))
+            <div id="success-alert"
+                class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center py-2 px-3"
+                role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                <div class="small fw-medium">
+                    {{ session('success') }}
+                </div>
+                <button type="button" class="btn-close small" data-bs-dismiss="alert" aria-label="Close" style="padding: 0.75rem;"></button>
+            </div>
+        @endif
+
         @yield('content')
+
+        @isset($slot)
+            {{ $slot }}
+        @endisset
     </main>
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
+    <script>
+        // Auto-hide success alert after 3 seconds
+        document.addEventListener('DOMContentLoaded', function () {
+            const successAlert = document.getElementById('success-alert');
+            if (successAlert) {
+                setTimeout(function () {
+                    const bsAlert = new bootstrap.Alert(successAlert);
+                    bsAlert.close();
+                }, 2000);
+            }
+        });
+    </script>
+    @stack('scripts')
 </body>
 
 </html>
